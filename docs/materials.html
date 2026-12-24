@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圣诞装饰树 · 素材评审板</title>
+<style>
+  :root{
+    --bg:#0a1220; --panel:#0f1c2f; --line:#1e3350;
+    --gold:#f3c968; --green:#12734a; --text:#e8eef7; --muted:#93a6bf;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:radial-gradient(1200px 700px at 50% -10%, #16304f 0%, var(--bg) 55%);
+    color:var(--text); font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65; padding:48px 24px 80px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:40px}
+  h1{margin:0 0 8px;font-size:30px;letter-spacing:.5px}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);font-size:14px}
+  .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+  .tag{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:rgba(255,255,255,.02)}
+  h2{font-size:19px;margin:44px 0 6px;color:var(--gold)}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+  figure{margin:0 0 26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+  figure img{display:block;width:100%;height:auto}
+  figcaption{padding:14px 18px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+  figcaption b{color:var(--text);font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--gold);font-weight:600;font-size:13px;letter-spacing:.4px}
+  td code{background:rgba(255,255,255,.06);padding:1px 6px;border-radius:5px;font-size:12.5px}
+  .ok{color:#5fd39a}.warn{color:#f0b45c}
+  ol.ask{margin:10px 0 0;padding-left:22px}
+  ol.ask li{margin:6px 0}
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>圣诞装饰树 · <span>素材评审板</span></h1>
+    <p class="sub">PICO Spatial · volumetric 模板 · 先看方向，确认后再写代码</p>
+    <div class="meta">
+      <span class="tag">工程：C:\pico\ChristmasTree</span>
+      <span class="tag">Spatial SDK 6.3.4</span>
+      <span class="tag">真机：PB3110MGL8190235B</span>
+      <span class="tag">概念图为 AI 生成，仅定视觉基调</span>
+    </div>
+  </header>
+
+  <h2>一、场景概念</h2>
+  <p class="lead">游戏化目标：从礼物盒里抓彩球，挂到树的吸附点上，挂满触发庆祝。三张图分别对应「初始 / 交互 / 完成」三个状态。</p>
+
+  <figure>
+    <img src="materials/scene_overview.jpg" alt="场景总览">
+    <figcaption><b>01 初始状态</b>：三层树 + 金色星星 + 礼物盒环绕，悬浮圆盘置于虚空，暖光与雪夜蓝形成对比。对应现有代码里已有的树体结构，礼物盒需要新增。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="materials/scene_interact.jpg" alt="交互状态">
+    <figcaption><b>02 核心交互</b>：手持彩球靠近树枝，吸附点亮起青色高亮环，松手即挂上。这是玩法最关键的一帧——吸附判定和视觉反馈做不好，手感就废了。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="materials/scene_complete.jpg" alt="完成状态">
+    <figcaption><b>03 完成庆祝</b>：全部挂满后星星爆亮 + 环形烟花粒子。粒子数量要控制，Spatial 端性能敏感，建议用少量大片替代海量小点。</figcaption>
+  </figure>
+
+  <h2>二、UI 界面</h2>
+  <p class="lead">空间 UI 用 PicoTheme 的 Compose 组件实现，面板悬浮固定在树的左前方，不遮挡视线。</p>
+
+  <div class="grid">
+    <figure>
+      <img src="materials/ui_main.jpg" alt="主界面">
+      <figcaption><b>04 主面板</b>：顶部进度 <code>12 / 17</code> + 金色进度条；左侧五种彩球颜色可切换；底部一行手柄提示。信息量刻意压到最少。</figcaption>
+    </figure>
+    <figure>
+      <img src="materials/ui_complete.jpg" alt="完成弹窗">
+      <figcaption><b>05 完成弹窗</b>：Merry Christmas / 圣诞快乐，显示用时与挂球数，重玩与分享。分享按钮前期可以先隐藏，等登录后再接 Vibe Lab。</figcaption>
+    </figure>
+  </div>
+
+  <h2>三、资产清单</h2>
+  <p class="lead">现有代码能覆盖大部分几何体；标 <span class="warn">待补</span> 的是需要新增或替换的。</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:22%">资产</th><th style="width:14%">规格 / 格式</th><th style="width:18%">来源</th><th>状态与说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>圣诞树（三层树冠）</td><td>程序化 Cone，半径 0.72 / 0.56 / 0.40 m</td><td>代码生成</td>
+        <td><span class="ok">已有</span> ChristmasScene.kt 里已实现，直接用</td>
+      </tr>
+      <tr>
+        <td>树干 / 地面圆盘</td><td>Cylinder，直径 0.18 / 2.7 m</td><td>代码生成</td>
+        <td><span class="ok">已有</span></td>
+      </tr>
+      <tr>
+        <td>金色星星</td><td>Box 0.24 m 旋转 45° 近似</td><td>代码生成</td>
+        <td><span class="warn">待优化</span> 方块星观感一般，建议换五角星网格或加发光贴图</td>
+      </tr>
+      <tr>
+        <td>彩球</td><td>Sphere 直径 0.15 m × 17 个，5 色</td><td>代码生成 + UnlitMaterial</td>
+        <td><span class="ok">已有</span> 可升级为带金属反射的 PBR 材质</td>
+      </tr>
+      <tr>
+        <td>礼物盒</td><td>USDZ 或 Box 几何，0.2–0.35 m</td><td>模板自带 <code>box.usdz</code> / SGS 生成</td>
+        <td><span class="warn">待补</span> 需要 3~5 个，用于放待挂的彩球</td>
+      </tr>
+      <tr>
+        <td>彩灯点光源</td><td>PointLight × 3，暖橙 / 蓝 / 金</td><td>代码生成</td>
+        <td><span class="ok">已有</span> 动态光源保持 ≤3 盏</td>
+      </tr>
+      <tr>
+        <td>雪 / 烟花粒子</td><td>点精灵，200–400 个</td><td>代码生成</td>
+        <td><span class="warn">待补</span> 雪景常驻 + 完成时环形爆散</td>
+      </tr>
+      <tr>
+        <td>吸附高亮环</td><td>圆环网格，青色自发光</td><td>代码生成</td>
+        <td><span class="warn">待补</span> 交互反馈的核心视觉</td>
+      </tr>
+      <tr>
+        <td>应用图标</td><td>512×512 PNG + 3D 图标层</td><td>现为模板默认图</td>
+        <td><span class="warn">待补</span> 换圣诞树主题图标</td>
+      </tr>
+      <tr>
+        <td>背景音乐</td><td>OGG/MP3，60–90 s 可循环</td><td>免版权素材库</td>
+        <td><span class="warn">待补</span> 圣诞铃铛轻音乐，音量默认 40%</td>
+      </tr>
+      <tr>
+        <td>音效</td><td>OGG，≤1 s</td><td>免版权素材库</td>
+        <td><span class="warn">待补</span> 挂球「叮」、完成烟花、按钮点击</td>
+      </tr>
+      <tr>
+        <td>Spatial Editor</td><td>6.3.8（已安装）</td><td>本地</td>
+        <td><span class="ok">就绪</span> 需要写实 3D 资产时用它打包</td>
+      </tr>
+      <tr>
+        <td>SGS 文生 3D</td><td>text_to_3d / image_to_3d</td><td>PICO 云服务</td>
+        <td><span class="warn">需登录</span> 未登录 PICO 账号，暂不可用</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>四、需要你确认的三件事</h2>
+  <ol class="ask">
+    <li><b>树的风格</b>：继续用程序化低多边形（性能稳、零依赖、随时能跑），还是导入写实圣诞树模型（更好看，要额外找资产）？</li>
+    <li><b>素材从哪来</b>：3D 模型和音效是我用免费/免版权资源凑，还是你先提供？SGS 生成需要先登录 PICO 账号。</li>
+    <li><b>要不要发布</b>：只做本地真机 demo，还是要上 Vibe Lab 让别人下载？后者需要登录并走发布流程。</li>
+  </ol>
+
+  <footer>
+    素材页由 PICO CLI 环境生成 · 概念图仅用于方向确认，非最终渲染 · 代码实现将复用 C:\pico\ChristmasScene.kt 的现有场景结构
+  </footer>
+</div>
+</body>
+</html>
